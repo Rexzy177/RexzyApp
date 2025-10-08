@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Unban WhatsApp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #000;
+      color: #fff;
+    }
+    .menu-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      font-size: 28px;
+      cursor: pointer;
+      z-index: 1001;
+      color: #0ff;
+      text-shadow: 0 0 8px #0ff;
+    }
+    .refresh-btn {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      font-size: 26px;
+      cursor: pointer;
+      z-index: 1001;
+      color: #0ff;
+      text-shadow: 0 0 8px #0ff;
+    }
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      z-index: 1000;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0; 
+      left: -260px;
+      width: 260px;
+      height: 100%;
+      background: #111;
+      transition: left 0.3s ease;
+      z-index: 1002;
+      padding-top: 60px;
+    }
+    .sidebar.active { left: 0; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li {
+      padding: 14px 20px;
+      cursor: pointer;
+      font-size: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar li:hover { background: #222; }
+    .submenu { display: none; background: #1a1a1a; }
+    .submenu li {
+      padding: 12px 30px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .submenu li:hover { background: #333; }
+    .icon { width: 22px; height: 22px; border-radius: 50%; }
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      text-align: center;
+    }
+    .logo {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid #0ff;
+      box-shadow: 0 0 20px #0ff;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #00f5ff, #00ffae);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 12px #0ff;
+    }
+    input, select, button {
+      margin-top: 12px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+    }
+    input, select {
+      width: 80%;
+      background: #111;
+      color: #fff;
+      border: 2px solid #00aaff;
+      box-shadow: 0 0 8px #00aaff;
+    }
+    button {
+      background: linear-gradient(90deg, #00aaff, #00ffae);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 12px #00ffae;
+    }
+    .error {
+      color: red;
+      font-size: 14px;
+      margin-top: 5px;
+      display: none;
+    }
+    #lockScreen {
+      position: fixed;
+      top:0;left:0;
+      width:100%;height:100%;
+      background:#000;
+      z-index:2000;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      text-align:center;
+    }
+    #lockScreen button {
+      margin:8px;
+      padding:12px 18px;
+      border:none;
+      border-radius:8px;
+      font-weight:bold;
+      cursor:pointer;
+      box-shadow: 0 0 8px #0ff;
+    }
+    #lockScreen h2 { color:#00f5ff; text-shadow:0 0 8px #00f5ff; }
+    #progressBarContainer {
+      width:80%;
+      background:#333;
+      border-radius:10px;
+      margin-top:15px;
+      height:14px;
+      overflow:hidden;
+      box-shadow: 0 0 10px #0ff inset;
+    }
+    #progressBar {
+      width:0%;
+      height:100%;
+      background:#00ffae;
+      transition:0.5s;
+      box-shadow: 0 0 12px #00ffae;
+    }
+  </style>
+</head>
+<body>
+  <!-- Lock screen -->
+  <div id="lockScreen">
+    <h2>🔒 Akses Dikunci</h2>
+    <p style="max-width:300px;margin:10px auto;color:#ccc;font-size:14px;">
+      Wajib Join Grup & Share Website dulu untuk membuka akses 🚀<br>#Rexzy
+    </p>
+    <button style="background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;" onclick="joinGroup()">1. Join Grup WhatsApp</button>
+    <button style="background:linear-gradient(90deg,#7bff00,#00ff9d);color:#000;" onclick="shareSite()">2. Share Website</button>
+    <div id="progressBarContainer">
+      <div id="progressBar"></div>
+    </div>
+    <p id="progressText" style="color:#fff;margin-top:6px;">0% selesai</p>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="menu-btn" onclick="openSidebar()">☰</div>
+  <div class="refresh-btn" onclick="location.reload()">🔄</div>
+  <div class="overlay" onclick="closeSidebar()"></div>
+  <div class="sidebar" id="sidebar">
+    <ul>
+      <li onclick="toggleSubmenu('owner')">
+        <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" class="icon"> Contact Owner
+      </li>
+      <ul class="submenu" id="owner">
+        <li onclick="window.open('https://wa.me/6289501255465','_blank')">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"  class="icon"> WhatsApp
+        </li>
+        <li onclick="window.open('https://t.me/RexzyXc','_blank')">
+          <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" class="icon"> Telegram
+        </li>
+      </ul>
+      <li onclick="toggleSubmenu('support')">
+        <img src="https://cdn-icons-png.flaticon.com/512/929/929426.png" class="icon"> Support Web
+   </li>
+      <ul class="submenu" id="support">
+        <li onclick="window.open('https://chat.whatsapp.com/FgpLEFFAsHOGFMYamEljox?mode=ems_copy_t','_blank')">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"  class="icon"> Group WhatsApp
+        </li>
+      </ul>
+    </ul>
+  </div>
+
+  <!-- Main -->
+  <div class="container">
+    <div>
+      <img src="https://files.catbox.moe/7uapd1.jpg" class="logo" alt="Logo">
+      <h1>🚀 WhatsApp Unban Request</h1>
+      <input type="text" id="number" placeholder="Masukkan nomor WhatsApp (628xxxx)">
+      <div id="errorMsg" class="error">Isi Nomor dulu!</div>
+      <br>
+      <select id="menuFitur">
+        <option disabled selected value="">Pilih Menu Fitur</option>
+        <option value="v1">Unban Spam V1</option>
+        <option value="v2">Unban Spam V2</option>
+        <option value="v3">Unban Permanen V1</option>
+        <option value="v4">Unban Permanen V2</option>
+      </select>
+      <div id="menuError" class="error">Pilih menu fitur dulu!</div>
+      <br>
+      <button onclick="kirim()">KIRIM BANDING</button>
+    </div>
+  </div>
+
+<script>
+  if (localStorage.getItem("unlocked") === "true") {
+    document.getElementById("lockScreen").style.display = "none";
+  }
+  function openSidebar() {
+    document.getElementById("sidebar").classList.add("active");
+    document.querySelector(".overlay").style.display = "block";
+  }
+  function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("active");
+    document.querySelector(".overlay").style.display = "none";
+  }
+  function toggleSubmenu(id) {
+    document.querySelectorAll(".submenu").forEach(s => {
+      if (s.id !== id) s.style.display = "none";
+    });
+    let submenu = document.getElementById(id);
+    submenu.style.display = submenu.style.display === "block" ? "none" : "block";
+  }
+  function kirim() {
+    const menu = document.getElementById("menuFitur").value;
+    const number = document.getElementById("number").value.trim();
+    const errorMsg = document.getElementById("errorMsg");
+    const menuError = document.getElementById("menuError");
+    let valid = true;
+    if (!number) { errorMsg.style.display = "block"; valid = false; } else errorMsg.style.display = "none";
+    if (!menu) { menuError.style.display = "block"; valid = false; } else menuError.style.display = "none";
+    if (!valid) return;
+    let subject, body;
+    if (menu === "v1") {
+      subject = "Pertanyaan mengenai WhatsApp untuk Android";
+      body = `Hello WhatsApp Support Team, my number +${number} was recently blocked due to being reported as spam. I sincerely apologize if my activities were mistakenly considered spam — I assure you that I never intended to misuse WhatsApp. This account is very important for my family and work communication. I kindly ask you to review this case and reactivate my account. Thank you for your understanding.`;
+    } else if (menu === "v2") {
+      subject = "Pertanyaan mengenai WhatsApp untuk Android";
+      body = `Sehr geehrtes WhatsApp-Support-Team, mein Konto mit der Nummer +${number} wurde gesperrt, da es angeblich wegen Spam gemeldet wurde. Ich möchte betonen, dass dies ein Missverständnis ist und ich WhatsApp nur für legitime und persönliche Zwecke nutze. Dieses Konto ist für meine tägliche Kommunikation unverzichtbar. Ich bitte Sie daher höflich, meinen Fall erneut zu prüfen und den Zugang zu meinem Konto wiederherzustellen. Vielen Dank für Ihre Unterstützung.`;
+    } else if (menu === "v3") {
+      subject = "Pertanyaan mengenai WhatsApp untuk Android";
+      body = `Olá, Equipe do WhatsApp, gostaria de apelar contra o bloqueio da minha conta ${number}.
+Fiquei muito surpreso, pois esse bloqueio ocorreu sem aviso prévio e sem nenhuma explicação clara. Até onde sei, não violei nenhum dos Termos de Serviço do WhatsApp, incluindo o uso de aplicativos de terceiros ou o compartilhamento de conteúdo impróprio.
+Utilizo esta conta para fins familiares, profissionais e outros, portanto, esse bloqueio impactou seriamente minhas atividades diárias.
+Peço à equipe que reavalie o meu caso e restaure o acesso o mais rápido possível.`;
+    } else if (menu === "v4") {
+      subject = "Pertanyaan mengenai WhatsApp untuk Android";
+      body = `Hallo WhatsApp-Support-Team, ich bin der Inhaber der Nummer +${number}, die vor kurzem gesperrt wurde. Meines Wissens habe ich keine Verstöße gegen die Nutzungsbedingungen von WhatsApp begangen. Dieses Konto ist für meine private sowie berufliche Kommunikation von großer Bedeutung. Ich bitte Sie daher höflich, meinen Fall zu überprüfen und mein Konto schnellstmöglich wieder freizuschalten. Vielen Dank für Ihre Unterstützung.`;
+    }
+    window.location.href = `mailto:support@support.whatsapp.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+  let progress = 0;
+  function updateProgress(val) {
+    progress = val;
+    document.getElementById("progressBar").style.width = progress + "%";
+    document.getElementById("progressText").innerText = progress + "% selesai";
+    if(progress >= 100){
+      localStorage.setItem("unlocked", "true");
+      setTimeout(()=>{ document.getElementById("lockScreen").style.display="none"; },600);
+    }
+  }
+  function joinGroup(){
+    window.open("https://chat.whatsapp.com/FgpLEFFAsHOGFMYamEljox","_blank");
+    updateProgress(50);
+  }
+  function shareSite(){
+    window.open("whatsapp://send?text=Yg wa nya ke ban permanen atau spam masuk ke sini nih sapa tau jebol "+window.location.href,"_blank");
+    updateProgress(100);
+  }
+</script>
+</body>
+</html>
